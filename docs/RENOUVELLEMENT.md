@@ -24,9 +24,9 @@ Plateforme de dépôt, de contrôle et de suivi des dossiers de renouvellement d
    select id, 'Roger FLAN', 'admin' from auth.users where email = 'votre@email';
    ```
    Rôles : `agent` (guichet) · `gestionnaire` (contrôle des pièces) · `admin` (tout, dont bordereaux, cartes, paramètres).
-3. **Vercel** : *Settings → Environment Variables* (Production et Preview) :
-   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (*Project Settings → API*)
-   - `SUPABASE_SERVICE_ROLE_KEY` (serveur uniquement, jamais exposée au navigateur)
+3. **Vercel** (projet `assistant-arecie`) : *Environment Variables*, cocher **Production et Preview** :
+   - `NEXT_PUBLIC_SUPABASE_URL` et `NEXT_PUBLIC_SUPABASE_ANON_KEY` = clé **publishable** `sb_publishable_…` (*Project Settings → API Keys*)
+   - `SUPABASE_SERVICE_ROLE_KEY` = clé **secrète** `sb_secret_…` (serveur uniquement, cochée *Sensitive*)
    - `RNV_TICKET_SECRET` : une longue chaîne aléatoire
 4. Redéployez. La page `/renouvellement` est en ligne ; l'accueil du chatbot affiche le bouton « Dossier de renouvellement ASMAR 2027 ».
 

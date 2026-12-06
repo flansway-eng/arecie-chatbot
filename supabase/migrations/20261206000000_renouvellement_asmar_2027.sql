@@ -95,6 +95,13 @@ language sql immutable as $$
     from jsonb_each(b) as e(k, v)), '{}'::jsonb)
 $$;
 
+-- Appel par le serveur (clé secrète sb_secret_… ou ancienne clé service_role)
+create or replace function public.rnv_is_service() returns boolean
+language sql stable as $$
+  select coalesce(auth.jwt()->>'role','') = 'service_role'
+      or coalesce(current_setting('role', true),'') = 'service_role'
+$$;
+
 -- ---------- 7. Seule porte d'écriture sur un dossier existant ----------
 -- Fusionne le changement, ajoute l'entrée d'historique et écrit le journal d'audit
 -- dans la même transaction. Appelée par l'équipe (connectée) ou par le serveur
@@ -104,7 +111,7 @@ returns jsonb
 language plpgsql security definer set search_path = public as $$
 declare
   v_role   text := public.rnv_role();
-  v_srv    boolean := coalesce(auth.jwt()->>'role','') = 'service_role';
+  v_srv    boolean := public.rnv_is_service();
   v_nom    text;
   v_statut int := nullif(p_patch->>'statut','')::int;
   v_now    timestamptz := now();
