@@ -102,7 +102,7 @@ function formView(agent){const F=agent?FORMS.g:FORMS.a;ensurePieces(F);const lis
  <form id="depot" novalidate>
  <fieldset class="card"><legend><span class="n">1</span>Adhérent principal</legend><div class="grid2">
  ${fld('a.nom','Nom',a.nom,{req:1,ac:'family-name',ph:'Flan'})}${fld('a.prenoms','Prénoms',a.prenoms,{req:1,ac:'given-name',ph:'Roger'})}
- ${fld('a.matricule','Matricule ou n° d’adhérent ASMAR (facultatif)',a.matricule,{})}${F.sansWtw?`<div class="fld"><span class="lbl">N° de carte de santé WTW</span><p class="note warn" style="margin:0">Pas encore de carte WTW : le numéro sera ajouté par la Mutuelle Mu2S.</p></div>`:fld('a.wtw','N° de carte de santé WTW',a.wtw,{req:1,ph:S.params.wtwExemple||'',hint:'Tel qu’il figure sur la carte WTW'+(S.params.wtwExemple?`, au format ${esc(S.params.wtwExemple)}`:'')+'.'})}
+ ${fld('a.matricule','Matricule ASMAR (facultatif)',a.matricule,{})}${F.sansWtw?`<div class="fld"><span class="lbl">N° de carte de santé WTW</span><p class="note warn" style="margin:0">Pas encore de carte WTW : le numéro sera ajouté par la Mutuelle Mu2S.</p></div>`:fld('a.wtw','N° de carte de santé WTW',a.wtw,{req:1,ph:S.params.wtwExemple||'',hint:'Tel qu’il figure sur la carte WTW'+(S.params.wtwExemple?`, au format ${esc(S.params.wtwExemple)}`:'')+'.'})}
  ${fld('a.tel','Téléphone WhatsApp',a.tel,{req:1,type:'tel',ph:'07 00 00 00 00',ac:'tel',im:'tel'})}${fld('a.email','Email (facultatif)',a.email,{type:'email',ac:'email'})}
  </div>
  <label class="chk"><input type="checkbox" data-f="sansWtw" ${F.sansWtw?'checked':''}><span>${agent?'L’assuré n’a':'Je n’ai'} pas encore de carte de santé WTW (nouvelle adhésion)</span></label>
