@@ -39,6 +39,43 @@ function WelcomeScreen() {
   );
 }
 
+function RenewalBanner() {
+  return (
+    <div className="shrink-0 border-b border-arecie-green/10 bg-white px-3 py-2 sm:px-4">
+      <a
+        href="/renouvellement"
+        aria-label="Déposer ou suivre mon dossier de renouvellement ASMAR 2027, avant le 31 décembre 2026"
+        className="rnv-banner group relative mx-auto flex w-full max-w-3xl items-center gap-2.5 overflow-hidden rounded-2xl px-3 sm:gap-3 sm:px-4 py-2.5 text-white transition-transform duration-200 hover:scale-[1.01] active:scale-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arecie-green"
+      >
+        <span className="rnv-banner-shine" aria-hidden="true" />
+        <span className="relative text-2xl leading-none" aria-hidden="true">
+          🗂️
+        </span>
+        <span className="relative flex min-w-0 flex-1 flex-col text-left">
+          <span className="flex items-center gap-2 text-sm font-bold sm:text-base">
+            <span className="rnv-banner-badge rounded-full bg-arecie-yellow px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-arecie-charcoal">
+              Nouveau
+            </span>
+            <span className="truncate">
+              <span className="sm:hidden">ASMAR 2027</span>
+              <span className="hidden sm:inline">Renouvellement ASMAR 2027</span>
+            </span>
+          </span>
+          <span className="truncate text-xs text-white/90 sm:text-sm">
+            <span className="sm:hidden">Votre dossier avant le 31/12/2026</span>
+            <span className="hidden sm:inline">
+              Déposez ou suivez votre dossier en ligne · avant le 31 décembre 2026
+            </span>
+          </span>
+        </span>
+        <span className="relative shrink-0 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-arecie-greenDark shadow-sm transition-transform group-hover:translate-x-0.5 sm:text-sm">
+          J&apos;y vais →
+        </span>
+      </a>
+    </div>
+  );
+}
+
 export function ChatWindow({
   messages,
   isLoading,
@@ -76,6 +113,7 @@ export function ChatWindow({
 
   return (
     <div className="flex flex-1 flex-col min-h-0">
+      <RenewalBanner />
       <div
         className="flex flex-1 flex-col gap-3 overflow-y-auto scroll-smooth bg-arecie-gray50 p-4"
         role="log"
@@ -113,17 +151,6 @@ export function ChatWindow({
             >
               📍 Prestataires près de moi
             </button>
-            <a
-              href="/renouvellement"
-              aria-label="Déposer ou suivre mon dossier de renouvellement ASMAR 2027"
-              className={clsx(
-                "mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-arecie-green px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200",
-                "hover:bg-arecie-greenDark active:scale-95",
-                "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arecie-green"
-              )}
-            >
-              🗂️ Dossier de renouvellement ASMAR 2027 · déposer ou suivre
-            </a>
           </div>
         </>
       )}
