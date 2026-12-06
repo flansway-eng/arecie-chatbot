@@ -14,7 +14,11 @@ export async function GET(req: Request) {
   const { data } = await sbAdmin().from('rnv_dossiers').select('data').eq('id', id).maybeSingle();
   const d = data?.data as Dossier | undefined;
   if (op === 'suivi') {
-    if (!d || norm(d.adherent.wtw) !== norm(u.searchParams.get('wtw'))) return json({ error: 'introuvable' }, 404);
+    // Contrôle d'identité : n° de carte WTW, ou téléphone (assurés sans carte)
+    const cle = norm(u.searchParams.get('wtw'));
+    const tel = (s: string) => s.replace(/\D/g, '').slice(-8);
+    const ok = !!d && !!cle && ((!!d.adherent.wtw && norm(d.adherent.wtw) === cle) || (tel(cle).length === 8 && tel(d.adherent.tel || '') === tel(cle)));
+    if (!ok) return json({ error: 'introuvable' }, 404);
     return json({ dossier: { ...publicView(d), token: d.token } });
   }
   if (op === 'verif') {

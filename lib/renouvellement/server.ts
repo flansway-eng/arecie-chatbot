@@ -52,7 +52,7 @@ export type PiecePayload = { canal: string; sous?: string; files: FileMeta[] };
 export type DepotPayload = {
   agent?: boolean;
   adherent: { nom: string; prenoms: string; matricule: string; tel: string; email?: string; wtw: string; categorie: string };
-  membres: Membre[]; nouvel2026: boolean; confirmWtw: boolean; pieces: Record<string, PiecePayload>;
+  membres: Membre[]; nouvel2026: boolean; confirmWtw: boolean; sansWtw?: boolean; pieces: Record<string, PiecePayload>;
 };
 const str = (v: unknown, max = 120) => String(v ?? '').trim().slice(0, max);
 
@@ -64,10 +64,11 @@ export function checkDepot(p: DepotPayload, params: Params) {
     tel: str(p?.adherent?.tel, 30), email: str(p?.adherent?.email, 120), wtw: str(p?.adherent?.wtw, 30).toUpperCase(), categorie: str(p?.adherent?.categorie, 20),
   };
   if (!a.nom || !a.prenoms) e.push('Nom et prénoms de l’adhérent obligatoires.');
-  if (!a.matricule) e.push('Matricule ASMAR obligatoire.');
   if (!CATL[a.categorie]) e.push('Catégorie professionnelle invalide.');
   let re: RegExp; try { re = new RegExp(params.wtwRegex); } catch { re = /^.{4,}$/; }
-  if (!re.test(a.wtw)) e.push('Numéro de carte WTW invalide.');
+  const sansWtw = !!p?.sansWtw;
+  if (sansWtw) a.wtw = '';
+  else if (!re.test(a.wtw)) e.push('Numéro de carte WTW invalide.');
   if (a.tel.replace(/\D/g, '').length < 8) e.push('Téléphone invalide.');
   const nouvel2026 = !!p?.nouvel2026;
   const raw = Array.isArray(p?.membres) ? p.membres.slice(0, 15) : [];
@@ -96,8 +97,8 @@ export function checkDepot(p: DepotPayload, params: Params) {
     const so = sousOf(d.k);
     pieces[d.k] = { canal: canal === 'numerique' && !files.length ? 'attente' : canal, sous: so ? (so.includes(String(s.sous)) ? String(s.sous) : so[0]) : '', files: files.map((f) => ({ name: str(f.name, 100), type: f.type, size: f.size })) };
   }
-  if (pieces.recu?.canal !== 'attente' && !p?.confirmWtw) e.push('Confirmation du numéro WTW sur le reçu manquante.');
-  return { fam: { adherent: a, membres, nouvel2026, confirmWtw: !!p?.confirmWtw }, pieces, errors: e };
+  if (!sansWtw && pieces.recu?.canal !== 'attente' && !p?.confirmWtw) e.push('Confirmation du numéro WTW sur le reçu manquante.');
+  return { fam: { adherent: a, membres, nouvel2026, confirmWtw: !sansWtw && !!p?.confirmWtw, sansWtw }, pieces, errors: e };
 }
 
 export const extOf = (f: FileMeta) => {

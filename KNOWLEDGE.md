@@ -289,6 +289,8 @@ Conformément aux directives médicales et administratives du contrat ASMAR/WTW 
 
 Au-delà de 4 personnes : montant à confirmer auprès de la Mutuelle Mu2S.
 
+**Nouvelle adhésion sans carte WTW :** cocher « pas encore de carte de santé WTW » ; le numéro sera ajouté par la Mutuelle Mu2S. Le matricule ASMAR est facultatif. Le suivi se fait alors avec le n° de dossier + le numéro de téléphone.
+
 **Ce que fait la plateforme :** accusé de réception immédiat (PDF avec numéro de dossier ASMAR-2027-XXXX, QR code et code d'authenticité), suivi en ligne avec le numéro de dossier + le numéro WTW, lien sécurisé pour compléter uniquement les pièces refusées. L'assuré peut aussi se faire aider au guichet ARECIE / Mu2S (saisie assistée).
 
 ### 2.7 Procédure de renouvellement 2026 (archive — remplacée par la plateforme 2027)
