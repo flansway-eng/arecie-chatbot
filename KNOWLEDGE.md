@@ -265,7 +265,33 @@ Conformément aux directives médicales et administratives du contrat ASMAR/WTW 
 
 **⚠️ Ticket modérateur :** ~20% du tarif conventionné. Un montant fixe élevé (ex. 18 000 FCFA) est anormal — contester.
 
-### 2.7 Procédure de renouvellement 2026 (procédure officielle ARECIE)
+### 2.6 bis Renouvellement ASMAR 2027 — dépôt en ligne (procédure en vigueur)
+
+**Plateforme officielle :** https://arecie-asmar.com/renouvellement (bouton « Dossier de renouvellement 2027 » sur la page d'accueil de l'Assistant).
+**Date limite de dépôt : 31 décembre 2026.** Renouvellement des cartes en **mars 2027**. Tout dépôt après la date limite est enregistré « Hors délai / Dérogation ».
+
+**Pièces obligatoires pour tous :**
+- Reçu de versement de la cotisation, sur lequel doit figurer le **numéro de carte de santé WTW** (format G1532-00XXX)
+- Photocopie du **certificat de vie CNPS** ou, à défaut, du récépissé de dépôt
+- **2 photos par membre de la famille** (téléversées, envoyées via WhatsApp ou déposées à la Mutuelle Mu2S)
+
+**Selon la situation :**
+- **Nouvel adhérent ASMAR en 2026** : numéro de carte CMU de chaque bénéficiaire + justificatif (copie de la carte CMU ou document CNPS portant le numéro CMU)
+- **Enrôlement CMU récent** : copie de la carte CMU si disponible, sinon récépissé d'enrôlement
+
+**Prime ASMAR (grille Mu2S en vigueur depuis le 01/01/2021), en FCFA :**
+
+| Personnes par famille | Cadres | Maîtrises | Employés-ouvriers |
+|---|---|---|---|
+| Couple ou agent seul (1 ou 2) | 198 400 | 132 000 | 47 600 |
+| Couple + 1 enfant (3) | 220 800 | 156 600 | 53 880 |
+| Couple + 2 enfants (4) | 232 000 | 168 000 | 66 400 |
+
+Au-delà de 4 personnes : montant à confirmer auprès de la Mutuelle Mu2S.
+
+**Ce que fait la plateforme :** accusé de réception immédiat (PDF avec numéro de dossier ASMAR-2027-XXXX, QR code et code d'authenticité), suivi en ligne avec le numéro de dossier + le numéro WTW, lien sécurisé pour compléter uniquement les pièces refusées. L'assuré peut aussi se faire aider au guichet ARECIE / Mu2S (saisie assistée).
+
+### 2.7 Procédure de renouvellement 2026 (archive — remplacée par la plateforme 2027)
 
 **Étapes :**
 1. Se signaler dans le groupe WhatsApp **ASMAR INFORMATION G1** → écrire : *"Je souhaite déposer mon dossier de renouvellement"*
@@ -546,7 +572,7 @@ R : Les soins de kinésithérapie sont limités à un plafond annuel strict de 1
 - ⚠️ **Conjoint 70-75 ans** : +150 000 FCFA — conjoint 75+ : exclu (fin de couverture à 75 ans)
 - ⚠️ **Enfant 21-24 ans** : certificat de scolarité obligatoire — enfant 25+ : exclu
 - ⚠️ **Ticket modérateur** : ~20% du tarif conventionné — tout montant fixe excessif est anormal
-- ⚠️ **Renouvellement** : passer d'abord par le groupe WhatsApp ASMAR G1
+- ⚠️ **Renouvellement 2027** : orienter vers https://arecie-asmar.com/renouvellement (date limite 31/12/2026)
 - ⚠️ **Objet email renouvellement** : exactement "RENOUVELLEMENT ASMAR 2026"
 - ✅ **Lettre d'approbation** : remplace le bon de PEC — toujours la réclamer après consultation
 - ✅ **MediNova** : disponible sur iOS ET Android (Apple Store + Google Play)

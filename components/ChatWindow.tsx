@@ -113,6 +113,17 @@ export function ChatWindow({
             >
               📍 Prestataires près de moi
             </button>
+            <a
+              href="/renouvellement"
+              aria-label="Déposer ou suivre mon dossier de renouvellement ASMAR 2027"
+              className={clsx(
+                "mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-arecie-green px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-all duration-200",
+                "hover:bg-arecie-greenDark active:scale-95",
+                "focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-arecie-green"
+              )}
+            >
+              🗂️ Dossier de renouvellement ASMAR 2027 · déposer ou suivre
+            </a>
           </div>
         </>
       )}
