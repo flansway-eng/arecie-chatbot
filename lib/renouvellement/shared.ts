@@ -1,7 +1,7 @@
 // Règles métier partagées entre l'interface et le serveur
 // (campagne de renouvellement de la couverture santé ASMAR 2027)
 
-export type Membre = { id: string; lien: string; nom: string; prenoms: string; cmu?: string; enrolCMU?: boolean };
+export type Membre = { id: string; lien: string; nom: string; prenoms: string; cmu?: string; enrolCMU?: boolean; ad?: string };
 export type FileRef = { path: string; name: string; type: string; size: number };
 export type Piece = { canal: string; files: FileRef[]; sous?: string; verif?: string; motif?: string; commentaire?: string; checks?: boolean[]; verifPar?: string; verifAt?: string };
 export type Adherent = { nom: string; prenoms: string; matricule: string; tel: string; email: string; wtw: string; categorie: string };
@@ -61,7 +61,8 @@ export function primeFrom(grille: Params['grille'] | undefined, cat: string, n: 
 /** Chaîne canonique dont l'empreinte SHA-256 authentifie l'accusé de réception. */
 export const empreinteSource = (d: Pick<Dossier, 'id' | 'createdAt' | 'adherent' | 'membres' | 'piecesDepot'>) =>
   JSON.stringify([d.id, d.createdAt, d.adherent.wtw, d.adherent.nom, d.adherent.prenoms,
-    d.membres.map((m) => [m.lien, m.nom, m.prenoms, m.cmu || '']), Object.entries(d.piecesDepot || {}).sort()]);
+    // N° d'ayant droit ajouté seulement s'il est renseigné : les empreintes des dossiers antérieurs restent valides.
+    d.membres.map((m) => (m.ad ? [m.lien, m.nom, m.prenoms, m.cmu || '', m.ad] : [m.lien, m.nom, m.prenoms, m.cmu || ''])), Object.entries(d.piecesDepot || {}).sort()]);
 
 export const ID_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 

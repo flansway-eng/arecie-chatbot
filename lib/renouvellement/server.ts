@@ -77,7 +77,9 @@ export function checkDepot(p: DepotPayload, params: Params) {
     lien: i === 0 ? 'Adhérent' : m.lien === 'Conjoint' ? 'Conjoint' : 'Enfant',
     nom: i === 0 ? a.nom : str(m.nom, 80).toUpperCase(), prenoms: i === 0 ? a.prenoms : str(m.prenoms, 120),
     cmu: nouvel2026 || m.enrolCMU ? str(m.cmu, 30) : '', enrolCMU: !!m.enrolCMU,
+    ad: i === 0 || sansWtw ? '' : str(m.ad, 30).toUpperCase().replace(/\s+/g, ''),
   }));
+  membres.forEach((m) => { if (!m.ad) delete m.ad; });
   if (!membres.length) e.push('Composition familiale manquante.');
   if (new Set(membres.map((m) => m.id)).size !== membres.length) e.push('Bénéficiaires en double.');
   membres.forEach((m, i) => {

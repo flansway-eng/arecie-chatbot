@@ -91,7 +91,7 @@ function save(id,patch,action){const d=S.dossiers.get(id);if(!d)return;const e=e
  enqueue('d/'+id,async()=>{const {data,error}=await sb.rpc('rnv_action',{p_id:id,p_patch:patch,p_action:action});if(error){toast('Enregistrement refusé : '+(error.message||'erreur'));await reloadOne(id);return}if(data){S.dossiers.set(id,data);onData()}})}
 
 /* ---------- formulaire de dépôt ---------- */
-function newForm(agent){return {agent,adherent:{nom:'',prenoms:'',matricule:'',tel:'',email:'',wtw:'',categorie:''},membres:[{id:'m0',lien:'Adhérent',nom:'',prenoms:'',cmu:'',enrolCMU:false}],nouvel2026:false,confirmWtw:false,sansWtw:false,pieces:{},seq:1,errors:[]}}
+function newForm(agent){return {agent,adherent:{nom:'',prenoms:'',matricule:'',tel:'',email:'',wtw:'',categorie:''},membres:[{id:'m0',lien:'Adhérent',nom:'',prenoms:'',cmu:'',enrolCMU:false,ad:''}],nouvel2026:false,confirmWtw:false,sansWtw:false,pieces:{},seq:1,errors:[]}}
 const FORMS={a:newForm(false),g:newForm(true)};
 const curForm=()=>S.view==='guichet'?FORMS.g:FORMS.a;
 function ensurePieces(F){piecesFor(F).forEach(p=>{if(!F.pieces[p.k])F.pieces[p.k]={canal:F.agent?'physique':'numerique',files:[],sous:(sousOf(p.k)||[''])[0]}})}
@@ -125,9 +125,11 @@ function formView(agent){const F=agent?FORMS.g:FORMS.a;ensurePieces(F);const lis
  <p class="hint">Une pièce marquée « plus tard » figure « En attente » sur l’accusé de réception.</p></div>
  </form>`}
 function primeNote(cat,n,agent){if(!cat)return `<div class="note" style="margin:16px 0 0">Choisissez la catégorie professionnelle (étape 1) pour afficher le montant de la prime ASMAR.</div>`;const p=prime(cat,n);if(!p)return '';if(p.hors)return `<div class="note warn" style="margin:16px 0 0"><b>Famille de ${n} personnes : au-delà de la grille Mu2S</b> (4 personnes au maximum). Le montant de la prime est à confirmer auprès de la Mutuelle Mu2S.</div>`;return `<div class="note ok" style="margin:16px 0 0"><b>Prime ASMAR ${agent?'due':'à verser'} : ${fcfa(p.v)}</b><br><span>${CATL[cat]} · ${GROWS[p.i]} · grille Mu2S en vigueur depuis le 01/01/2021</span></div>`}
+function adPh(F,m){const w=(F.adherent.wtw||'').trim().toUpperCase()||'G1532-00XXX';const n=F.membres.filter(x=>x.lien===m.lien).indexOf(m)+1;return `${w}-${m.lien==='Conjoint'?'C':'E'}${n||1}`}
 function memberCard(F,m){const p=`m.${m.id}.`;const main=m.id==='m0';
  return `<div class="member"><header><b>${main?'Adhérent principal':esc(m.lien)}${main?` · ${esc(mName(F,m))}`:''}</b>${main?'':`<button type="button" class="btn ko sm" data-act="delm" data-id="${m.id}">Retirer</button>`}</header>
  ${main?'':`<div class="grid2">${fld(p+'nom','Nom',m.nom,{req:1})}${fld(p+'prenoms','Prénoms',m.prenoms,{req:1})}</div>`}
+ ${main||F.sansWtw?'':`<div class="grid2" style="margin-top:10px">${fld(p+'ad','N° d’ayant droit (facultatif)',m.ad||'',{ph:adPh(F,m),hint:'Inscrit sur la carte santé WTW du bénéficiaire.'})}</div>`}
  ${F.nouvel2026?`<div class="grid2" style="margin-top:10px">${fld(p+'cmu','N° de carte CMU',m.cmu,{req:!m.enrolCMU,hint:m.enrolCMU?'Facultatif si la carte n’est pas encore délivrée.':''})}</div>`:''}
  <label class="chk"><input type="checkbox" data-f="${p}enrolCMU" ${m.enrolCMU?'checked':''}><span>Enrôlement CMU récent</span></label></div>`}
 function pieceCard(F,p){const st=F.pieces[p.k];const opts=F.agent?[['numerique','Numérisée ici'],['physique','Remise au guichet'],['whatsapp','Reçue via WhatsApp'],['attente','Manquante']]:[['numerique','Je la téléverse'],['whatsapp','Envoyée via WhatsApp'],['physique','Déposée à Mu2S'],['attente','Je la fournirai plus tard']];
@@ -154,7 +156,7 @@ if(!a.categorie)e.push('Choisissez la catégorie professionnelle : cadre, maîtr
 async function submitForm(){const F=curForm();F.errors=validate(F);if(F.errors.length){render();$('.submit')?.scrollIntoView({block:'end'});return}
  try{busy('Préparation des pièces…');const pieces={},blobs={};
   for(const p of piecesFor(F)){const s=F.pieces[p.k];const bl=[];if(s.canal==='numerique')for(const f of s.files)bl.push(await prep(f.file));blobs[p.k]=bl;pieces[p.k]={canal:s.canal,sous:s.sous||'',files:bl.map(b=>({name:b.name||'piece.jpg',type:b.type||'image/jpeg',size:b.size}))}}
-  const payload={agent:F.agent,adherent:{...F.adherent},membres:F.membres.map(m=>({...m})),nouvel2026:F.nouvel2026,confirmWtw:F.confirmWtw,sansWtw:F.sansWtw,pieces};
+  const payload={agent:F.agent,adherent:{...F.adherent},membres:F.membres.map(m=>({...m,ad:F.sansWtw?'':(m.ad||'').replace(/\s+/g,'').toUpperCase()})),nouvel2026:F.nouvel2026,confirmWtw:F.confirmWtw,sansWtw:F.sansWtw,pieces};
   busy('Création du dossier…');const ini=await api('/api/renouvellement/depot',{step:'init',payload},F.agent);
   await sendSlots(ini.slots,blobs);
   busy('Enregistrement…');const fin=await api('/api/renouvellement/depot',{step:'final',payload,ticket:ini.ticket},F.agent);
@@ -184,7 +186,7 @@ async function arPDF(d){const {jsPDF}=await lib('jspdf');const doc=new jsPDF({un
  let y=64;y=pKV(doc,y,'Déposé le',fmtDT(d.createdAt));y=pKV(doc,y,'Mode de dépôt',d.canalDepot==='guichet'?`Guichet ARECIE / Mu2S · agent : ${nm(d.saisiPar)}`:'En ligne, par l’assuré');y=pKV(doc,y,'Code d’authenticité',codeAuth(d.empreinte));
  if(d.horsDelai){y+=1;doc.setFillColor(255,236,214);doc.rect(16,y-4,178,8,'F');doc.setTextColor(150,60,0);doc.setFont('helvetica','bold');doc.setFontSize(10);doc.text(P(`HORS DÉLAI / DÉROGATION · dépôt postérieur à la date limite du ${fmtLong(deadline())}`),18,y+1.4);y+=9}
  y+=3;y=pSection(doc,y,'Adhérent principal');y=pKV(doc,y,'Nom et prénoms',fullName(d),130);y=pKV(doc,y,'Matricule ASMAR',d.adherent.matricule);y=pKV(doc,y,'N° carte santé WTW',wtwTxt(d));if(d.adherent.categorie){const pr=prime(d.adherent.categorie,d.membres.length);y=pKV(doc,y,'Catégorie',CATL[d.adherent.categorie]);y=pKV(doc,y,'Prime ASMAR (grille)',pr?(pr.hors?`Hors grille (${pr.n} personnes) - à confirmer`:`${fcfa(pr.v)} · ${GROWS[pr.i]}`):'-',130)}y=pKV(doc,y,'Téléphone',d.adherent.tel);if(d.adherent.email)y=pKV(doc,y,'Email',d.adherent.email);
- y+=3;y=pSection(doc,y,'Bénéficiaires rattachés');y=pTable(doc,y,[34,92,52],['Lien','Nom et prénoms','N° CMU'],d.membres.map(m=>[m.lien+(m.enrolCMU?' (enrôlement CMU récent)':''),`${m.nom} ${m.prenoms}`,m.cmu||'-']));
+ y+=3;y=pSection(doc,y,'Bénéficiaires rattachés');y=pTable(doc,y,[30,72,42,34],['Lien','Nom et prénoms','N° ayant droit','N° CMU'],d.membres.map(m=>[m.lien+(m.enrolCMU?' (enrôlement CMU récent)':''),`${m.nom} ${m.prenoms}`,m.id==='m0'?(d.adherent.wtw||'-'):(m.ad||'-'),m.cmu||'-']));
  y=pSection(doc,y,'Inventaire des pièces reçues');y=pTable(doc,y,[120,58],['Pièce attendue','Statut au dépôt'],piecesFor(d).map(p=>{const pc=d.pieces[p.k]||{};const c=(d.piecesDepot||{})[p.k]||'attente';return [p.label+(pc.sous?` (${pc.sous})`:''),CANAL[c]+(c==='numerique'&&pc.files?` · ${pc.files.length} fichier${pc.files.length>1?'s':''}`:'')]}));
  if(y>250){doc.addPage();y=18}doc.setFont('helvetica','italic');doc.setFontSize(9.5);doc.setTextColor(60,68,80);const ml=doc.splitTextToSize(P('Mention légale : le présent accusé atteste uniquement du dépôt matériel des pièces listées ci-dessus, sous réserve de leur validation administrative par la Mutuelle Mu2S. Il ne vaut ni validation du dossier, ni renouvellement de la couverture santé ASMAR 2027.'),178);doc.text(ml,16,y);
  pdfFoot(doc,`Vérification : scannez le QR code ou présentez le n° ${d.id} et le code ${codeAuth(d.empreinte)} au guichet. Document généré le ${fmtDT(now().toISOString())}.`);return doc}
@@ -208,7 +210,7 @@ V.ar=()=>{const d=S.dossiers.get(S.arg);if(!d)return notFound();const list=piece
  return `<section class="head"><div><p class="crumb"><a href="#${d.canalDepot==='guichet'?'guichet':'deposer'}">← Nouveau dépôt</a></p><h1>Dossier enregistré</h1><p class="lead">L’accusé de réception est généré. Conservez le numéro de dossier : il permet de suivre l’avancement.</p></div></section>
  <div class="card"><div class="arbox"><div><p class="hint" style="margin:0">Numéro de dossier</p><div class="arid">${esc(d.id)}</div>
  <div class="stamps" style="margin:8px 0 14px">${statutBadge(d)}${d.horsDelai?'<span class="badge warn">Hors délai / Dérogation</span>':''}</div>
- <dl class="kv"><dt>Déposé le</dt><dd>${fmtDT(d.createdAt)}</dd><dt>Adhérent</dt><dd>${esc(fullName(d))}</dd><dt>N° carte WTW</dt><dd>${esc(wtwTxt(d))}</dd><dt>Bénéficiaires</dt><dd>${d.membres.map(m=>esc(`${m.nom} ${m.prenoms}`)+` <span class="hint">(${esc(m.lien)})</span>`).join('<br>')}</dd><dt>Code d’authenticité</dt><dd>${codeAuth(d.empreinte)}</dd></dl></div>
+ <dl class="kv"><dt>Déposé le</dt><dd>${fmtDT(d.createdAt)}</dd><dt>Adhérent</dt><dd>${esc(fullName(d))}</dd><dt>N° carte WTW</dt><dd>${esc(wtwTxt(d))}</dd><dt>Bénéficiaires</dt><dd>${d.membres.map(m=>esc(`${m.nom} ${m.prenoms}`)+` <span class="hint">(${esc(m.lien)}${m.ad?` · ${esc(m.ad)}`:''})</span>`).join('<br>')}</dd><dt>Code d’authenticité</dt><dd>${codeAuth(d.empreinte)}</dd></dl></div>
  <div class="qrbox" id="qr" aria-label="QR code de vérification"></div></div>
  <h3 style="margin:22px 0 8px">Inventaire des pièces au dépôt</h3><table class="stack"><thead><tr><th>Pièce attendue</th><th>Statut au dépôt</th></tr></thead><tbody>${list.map(p=>{const c=(d.piecesDepot||{})[p.k]||'attente';return `<tr><td>${esc(p.label)}</td><td><span class="badge ${c==='attente'?'warn':c==='numerique'?'ok':''}">${CANAL[c]}</span></td></tr>`}).join('')}</tbody></table>
  <p class="hint">Cet accusé atteste du dépôt matériel des pièces, sous réserve de leur validation administrative.</p>
@@ -248,7 +250,7 @@ function notFound(){return `<div class="note ko">Dossier introuvable${S.mode==='
 
 /* vérification */
 V.verification=()=>{const L=all().filter(d=>d.statut<=3);const F={todo:d=>d.statut===1,cours:d=>d.statut===2,cpl:d=>d.statut===3,late:d=>d.horsDelai,all:()=>true};const q=S.q.trim().toLowerCase();
- const R=L.filter(F[S.filt]).filter(d=>!q||[d.id,d.adherent.nom,d.adherent.prenoms,d.adherent.wtw,d.adherent.matricule].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.createdAt<b.createdAt?-1:1);
+ const R=L.filter(F[S.filt]).filter(d=>!q||[d.id,d.adherent.nom,d.adherent.prenoms,d.adherent.wtw,d.adherent.matricule,...d.membres.map(m=>m.ad||'')].join(' ').toLowerCase().includes(q)).sort((a,b)=>a.createdAt<b.createdAt?-1:1);
  const c=k=>L.filter(F[k]).length;
  return `<section class="head"><div><h1>File de contrôle de conformité</h1><p class="lead">Les plus anciens dépôts en premier. Ouvrez un dossier pour contrôler chaque pièce.</p></div></section>
  <div class="pills" role="group" aria-label="Filtrer">${[['todo','À prendre en charge'],['cours','En vérification'],['cpl','Complément attendu'],['late','Hors délai'],['all','Tous']].map(([k,l])=>`<button class="pill" data-act="filt" data-k="${k}" aria-pressed="${S.filt===k}">${l} · ${c(k)}</button>`).join('')}</div>
@@ -274,7 +276,7 @@ V.controle=()=>{const d=S.dossiers.get(S.arg);if(!d)return notFound();const list
  return `<section class="head"><div><p class="crumb"><a href="#verification">← File de contrôle</a></p><h1>${esc(d.id)}</h1><p class="lead">${esc(fullName(d))} · WTW ${esc(wtwTxt(d))} · ${CATL[d.adherent.categorie]||'catégorie ?'} · ${compo(d)} · ${esc(d.adherent.tel)}</p></div><div class="stamps">${statutBadge(d)}${d.horsDelai?'<span class="badge warn">Hors délai / Dérogation</span>':''}${d.nouvel2026?'<span class="badge">Nouvel adhérent 2026</span>':''}${d.demo?'<span class="badge grey">Démo</span>':''}</div></section>
  <div class="split"><div class="viewer card">${viewerHTML(d)}</div><div>
  ${d.statut===1?`<div class="note"><b>Dossier non attribué.</b><div class="row"><button class="btn" data-act="take">Prendre en charge</button></div></div>`:d.gestionnaire?`<p class="hint" style="margin:0 0 12px">Pris en charge par ${esc(nm(d.gestionnaire))}</p>`:''}
- ${montantNote(d)}${d.membres.some(m=>m.cmu)?`<div class="note"><b>N° CMU déclarés :</b> ${d.membres.filter(m=>m.cmu).map(m=>esc(`${m.nom} ${m.prenoms} : ${m.cmu}`)).join(' · ')}</div>`:''}
+ ${montantNote(d)}${d.membres.some(m=>m.ad)?`<div class="note"><b>N° d’ayant droit déclarés :</b> ${d.membres.filter(m=>m.ad).map(m=>esc(`${m.nom} ${m.prenoms} : ${m.ad}`)).join(' · ')}</div>`:''}${d.membres.some(m=>m.cmu)?`<div class="note"><b>N° CMU déclarés :</b> ${d.membres.filter(m=>m.cmu).map(m=>esc(`${m.nom} ${m.prenoms} : ${m.cmu}`)).join(' · ')}</div>`:''}
  ${list.map(p=>ctrlRow(d,p)).join('')}
  <div class="card"><p style="margin:0 0 10px"><b>${ok}</b> conforme${ok>1?'s':''} · <b>${ko}</b> non conforme${ko>1?'s':''} · <b>${list.length-ok-ko}</b> à contrôler</p>
  ${!d.adherent.wtw?'<div class="note warn">Assuré sans carte WTW (nouvelle adhésion) : le reçu ne peut pas porter de numéro WTW.</div>':''}${d.statut<=3?`<button class="btn big" data-act="conclude">Conclure la vérification</button>`:'<p class="note ok" style="margin:0">Vérification terminée : dossier validé.</p>'}${d.statut===3?`<div class="row"><button class="btn ghost" data-act="msg">Message de relance</button></div>`:''}</div>
@@ -307,7 +309,7 @@ V.transmission=()=>{const v=byStat(4),t=byStat(5),c=byStat(6);[...S.selV].forEac
  <section class="card"><h2>Cartes disponibles · remise à l’assuré <span class="badge ok">${c.length}</span></h2>${c.length?`<table class="stack" style="margin-top:12px"><thead><tr><th>Dossier</th><th>Adhérent</th><th>Téléphone</th><th></th></tr></thead><tbody>${c.map(d=>`<tr><td><b>${esc(d.id)}</b></td><td>${esc(fullName(d))}</td><td>${esc(d.adherent.tel)}</td><td><button class="btn sm" data-act="remise" data-id="${d.id}">Remettre la carte</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Aucune carte en attente de remise.</p>'}</section>`};
 
 /* archives */
-function archFilter(){const a=S.arch,q=a.q.trim().toLowerCase();return all().filter(d=>{if(a.st==='val'&&d.statut<4)return false;if(a.st==='arc'&&d.statut!==7)return false;const k=dayKey(new Date(d.createdAt));if(a.from&&k<a.from)return false;if(a.to&&k>a.to)return false;if(!q)return true;return [d.id,d.adherent.nom,d.adherent.prenoms,d.adherent.wtw,d.adherent.matricule,d.adherent.tel,fmtD(d.createdAt),...d.membres.flatMap(m=>[m.nom,m.prenoms,m.cmu])].join(' ').toLowerCase().includes(q)})}
+function archFilter(){const a=S.arch,q=a.q.trim().toLowerCase();return all().filter(d=>{if(a.st==='val'&&d.statut<4)return false;if(a.st==='arc'&&d.statut!==7)return false;const k=dayKey(new Date(d.createdAt));if(a.from&&k<a.from)return false;if(a.to&&k>a.to)return false;if(!q)return true;return [d.id,d.adherent.nom,d.adherent.prenoms,d.adherent.wtw,d.adherent.matricule,d.adherent.tel,fmtD(d.createdAt),...d.membres.flatMap(m=>[m.nom,m.prenoms,m.cmu,m.ad])].join(' ').toLowerCase().includes(q)})}
 V.archives=()=>{const R=archFilter(),a=S.arch;
  return `<section class="head"><div><h1>Archives et exportations</h1><p class="lead">Recherche multicritères et exports par lot : Excel pour WTW / Mu2S / CNAM, ZIP des dossiers classés, ZIP des photos renommées pour l’impression des cartes.</p></div></section>
  <div class="card"><div class="filters"><div class="fld" style="flex:3 1 300px"><label for="aq">Nom, n° WTW, n° CMU, n° de dossier ou date</label><input id="aq" type="search" data-aq="q" value="${esc(a.q)}"></div><div class="fld"><label for="af">Déposé du</label><input id="af" type="date" data-aq="from" value="${esc(a.from)}"></div><div class="fld"><label for="at">au</label><input id="at" type="date" data-aq="to" value="${esc(a.to)}"></div></div>
@@ -355,7 +357,7 @@ addEventListener('hashchange',route);
 
 /* ---------- actions ---------- */
 const A={};
-A.addm=b=>{const F=curForm();F.membres.push({id:'m'+(F.seq++),lien:b.dataset.lien,nom:'',prenoms:'',cmu:'',enrolCMU:false});render()};
+A.addm=b=>{const F=curForm();F.membres.push({id:'m'+(F.seq++),lien:b.dataset.lien,nom:'',prenoms:'',cmu:'',enrolCMU:false,ad:''});render()};
 A.delm=b=>{const F=curForm();const id=b.dataset.id;F.membres=F.membres.filter(m=>m.id!==id);delete F.pieces['photo_'+id];delete F.pieces['cmuB_'+id];render()};
 A.rmf=b=>{const F=curForm();const s=F.pieces[b.dataset.k];const [f]=s.files.splice(+b.dataset.i,1);if(f)URL.revokeObjectURL(f.prev);render()};
 A.allcanal=b=>{const F=curForm();ensurePieces(F);Object.values(F.pieces).forEach(s=>s.canal=b.dataset.c);render()};
@@ -451,8 +453,8 @@ $('#modal').addEventListener('input',e=>{if(e.target.id==='mtxt'){S.modal.txt=e.
 addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal){S.modal=null;renderModal()}});
 
 /* ---------- exports ---------- */
-const BEN_H=['N° dossier','N° carte WTW','Matricule ASMAR','Catégorie','Prime attendue (FCFA)','Adhérent principal','Lien','Nom','Prénoms','N° CMU','Enrôlement CMU récent','Nouvel adhérent 2026','Téléphone','Email','Date de dépôt','Canal de dépôt','Hors délai','Étape','Bordereau'];
-const benRows=L=>L.flatMap(d=>d.membres.map(m=>{const pr=prime(d.adherent.categorie,d.membres.length);return [d.id,d.adherent.wtw||'En attente',d.adherent.matricule,CATL[d.adherent.categorie]||'',pr?(pr.hors?'Hors grille':pr.v):'',fullName(d),m.lien,m.nom,m.prenoms,m.cmu||'',m.enrolCMU?'Oui':'Non',d.nouvel2026?'Oui':'Non',d.adherent.tel,d.adherent.email||'',fmtD(d.createdAt),d.canalDepot==='guichet'?'Guichet':'En ligne',d.horsDelai?'Oui':'Non',STEPS[d.statut],d.bordereau||'']}));
+const BEN_H=['N° dossier','N° carte WTW','Matricule ASMAR','Catégorie','Prime attendue (FCFA)','Adhérent principal','Lien','Nom','Prénoms','N° ayant droit','N° CMU','Enrôlement CMU récent','Nouvel adhérent 2026','Téléphone','Email','Date de dépôt','Canal de dépôt','Hors délai','Étape','Bordereau'];
+const benRows=L=>L.flatMap(d=>d.membres.map(m=>{const pr=prime(d.adherent.categorie,d.membres.length);return [d.id,d.adherent.wtw||'En attente',d.adherent.matricule,CATL[d.adherent.categorie]||'',pr?(pr.hors?'Hors grille':pr.v):'',fullName(d),m.lien,m.nom,m.prenoms,m.id==='m0'?(d.adherent.wtw||''):(m.ad||''),m.cmu||'',m.enrolCMU?'Oui':'Non',d.nouvel2026?'Oui':'Non',d.adherent.tel,d.adherent.email||'',fmtD(d.createdAt),d.canalDepot==='guichet'?'Guichet':'En ligne',d.horsDelai?'Oui':'Non',STEPS[d.statut],d.bordereau||'']}));
 const csvCell=v=>{v=String(v??'');return /[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 async function xlsxBuf(sheets){const X=await lib('xlsx');const wb=X.utils.book_new();sheets.forEach(([name,rows])=>{const ws=X.utils.aoa_to_sheet(rows);ws['!cols']=rows[0].map((_,i)=>({wch:Math.min(40,Math.max(10,...rows.slice(0,200).map(r=>String(r[i]??'').length+2)))}));X.utils.book_append_sheet(wb,ws,name.slice(0,31))});return X.write(wb,{type:'array',bookType:'xlsx'})}
 async function exportBenef(fmt){const L=archFilter().filter(d=>d.statut>=4);if(!L.length){toast('Aucun dossier validé dans la sélection.');return}const rows=[BEN_H,...benRows(L)];const stamp=dayKey(now());
